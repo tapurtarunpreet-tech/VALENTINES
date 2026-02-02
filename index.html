@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be My Valentine 💖</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, #ff758c, #ff7eb3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.container {
+  background: rgba(255,255,255,0.25);
+  backdrop-filter: blur(14px);
+  padding: 40px;
+  border-radius: 25px;
+  text-align: center;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+}
+
+h1 {
+  color: #fff;
+  margin-bottom: 30px;
+}
+
+.buttons {
+  position: relative;
+  height: 140px;
+}
+
+button {
+  padding: 14px 28px;
+  border-radius: 50px;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  position: absolute;
+  transition: left 0.3s ease, top 0.3s ease, transform 0.2s ease;
+}
+
+#yesBtn {
+  background: #ff2d55;
+  color: white;
+  left: 15%;
+}
+
+#yesBtn:hover {
+  transform: scale(1.1);
+}
+
+#noBtn {
+  background: #e0e0e0;
+  color: #333;
+  right: 15%;
+}
+
+.message {
+  margin-top: 30px;
+  font-size: 1.3rem;
+  color: #fff;
+  min-height: 60px;
+}
+
+.heart, .confetti {
+  position: fixed;
+  pointer-events: none;
+}
+
+.heart {
+  font-size: 28px;
+  animation: floatUp 4s linear forwards;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-600px); opacity: 0; }
+}
+
+.confetti {
+  width: 10px;
+  height: 10px;
+  animation: fall 3s linear forwards;
+}
+
+@keyframes fall {
+  to { transform: translateY(800px) rotate(360deg); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- DHOORON DHOORON SONG (LOCAL FILE) -->
+<audio id="noMusic">
+  <source src="dhooron.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container">
+  <h1>Shona, will you be my Valentine? 💕</h1>
+
+  <div class="buttons">
+    <button id="yesBtn">Yes 💖</button>
+    <button id="noBtn">No 🙈</button>
+  </div>
+
+  <div class="message" id="message"></div>
+</div>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const message = document.getElementById("message");
+const noMusic = document.getElementById("noMusic");
+
+let noClicks = 0;
+let allowNo = false;
+let isMobile = /Mobi|Android/i.test(navigator.userAgent);
+
+// Safari unlock
+document.body.addEventListener("click", () => {
+  noMusic.load();
+}, { once: true });
+
+// Smooth NO dodge
+document.addEventListener("mousemove", (e) => {
+  if (allowNo || isMobile) return;
+
+  const rect = noBtn.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+
+  const distance = Math.hypot(e.clientX - x, e.clientY - y);
+
+  if (distance < 120) moveNo();
+});
+
+function moveNo() {
+  const area = document.querySelector(".buttons");
+  const bounds = area.getBoundingClientRect();
+
+  const x = Math.random() * (bounds.width - 90);
+  const y = Math.random() * (bounds.height - 50);
+
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+}
+
+// NO button logic + song
+noBtn.addEventListener("click", () => {
+  noClicks++;
+
+  noMusic.volume = 0.5;
+  noMusic.play().catch(()=>{});
+
+  if (noClicks === 1) {
+    message.textContent = "Are you sure? 🤨";
+  } else if (noClicks === 2) {
+    message.textContent = "Think again 😉";
+  } else if (noClicks === 3) {
+    message.textContent = "Yes obviously it’s a YES 😌";
+  } else {
+    allowNo = true;
+    message.textContent = "We are forever married for all the janams 💍💖";
+    celebrate();
+  }
+});
+
+// YES button
+yesBtn.addEventListener("click", () => {
+  message.textContent = "We are forever married for all the janams 💍💖";
+  celebrate();
+});
+
+// celebration
+function celebrate() {
+  for (let i = 0; i < 35; i++) heart();
+  for (let i = 0; i < 50; i++) confetti();
+}
+
+function heart() {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = "❤️";
+  h.style.left = Math.random() * window.innerWidth + "px";
+  h.style.bottom = "0";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 4000);
+}
+
+function confetti() {
+  const c = document.createElement("div");
+  c.className = "confetti";
+  c.style.left = Math.random() * window.innerWidth + "px";
+  c.style.top = "-10px";
+  c.style.background = `hsl(${Math.random()*360},100%,60%)`;
+  document.body.appendChild(c);
+  setTimeout(() => c.remove(), 3000);
+}
+</script>
+
+</body>
+</html>
